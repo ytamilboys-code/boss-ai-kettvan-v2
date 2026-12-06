@@ -47,7 +47,7 @@ jobs:
       - name: Build Release APK and AAB
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease bundleRelease --no-daemon
+          ./gradlew assembleRelease bundleRelease -Pnetcap=bundle --no-daemon
 
       - name: Collect Release Artifacts
         run: |
