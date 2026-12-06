@@ -57,9 +57,11 @@ jobs:
           cp "$APK_PATH" release_artifacts/BOSS_AI_KETTVAN_v2.0.7.apk
           cp "$AAB_PATH" release_artifacts/BOSS_AI_KETTVAN_v2.0.7.aab
           cp app/build/outputs/mapping/release/mapping.txt release_artifacts/mapping.txt
-          SYM_PATH=$(find app/build/outputs/native-debug-symbols/release -name "*.zip" | head -n 1)
-          test -n "$SYM_PATH"
-          cp "$SYM_PATH" release_artifacts/native-debug-symbols.zip
+          if [ -f app/build/outputs/native-debug-symbols/release/native-debug-symbols.zip ]; then
+            cp app/build/outputs/native-debug-symbols/release/native-debug-symbols.zip release_artifacts/native-debug-symbols.zip
+          else
+            python3 scripts/boss_release/collect_native_symbols.py
+          fi
           ls -lh release_artifacts/
 
       - name: Upload Release Artifacts
