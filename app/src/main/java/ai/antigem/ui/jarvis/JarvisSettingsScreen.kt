@@ -968,6 +968,7 @@ fun JarvisSettingsSectionPage(page: JarvisSettingsPage, cardBg: Color, cardBorde
                 }
             }
         }
+        ai.antigem.ads.AdMobBanner(modifier = Modifier.padding(top = 12.dp))
         Spacer(Modifier.height(24.dp))
     }
 }

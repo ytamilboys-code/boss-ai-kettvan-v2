@@ -160,7 +160,7 @@ android {
     compileSdk = 37
     compileSdkMinor = 1
     defaultConfig {
-        applicationId = "ai.antigem"
+        applicationId = "com.vinothboys.bossaikettvan"
         minSdk = 24
         targetSdk = 28
         versionCode = appVersionCode
@@ -281,6 +281,7 @@ kotlin {
 }
 
 dependencies {
+    implementation("com.google.android.gms:play-services-ads:23.6.0")
   val composeBom = platform(libs.androidx.compose.bom)
   implementation(composeBom)
   androidTestImplementation(composeBom)
