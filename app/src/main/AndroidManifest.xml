@@ -10,6 +10,8 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+    <!-- Phone file explorer and user-run backup/scripts need direct shared-storage paths.
+         Requested from those tools, not from the onboarding permission card. -->
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" tools:ignore="ScopedStorage" />
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:ignore="QueryAllPackagesPermission" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
@@ -20,6 +22,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- User-invoked AndroidDev APK installation and confirmed app updates. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <uses-permission android:name="android.permission.VIBRATE" />
@@ -363,7 +366,9 @@
             </intent-filter>
         </service>
 
-        <!-- Android Automation (android_automation_mcp): screen reading, gestures and screenshots -->
+        <!-- Android Automation (android_automation_mcp): screen reading, gestures and screenshots.
+             BIND_ACCESSIBILITY_SERVICE is a required signature binding guard on this service,
+             not a runtime permission request; only Android may bind after the user enables it. -->
         <service
             android:name="ai.antigem.data.automation.AutomationAccessibilityService"
             android:label="@string/accessibility_service_name"

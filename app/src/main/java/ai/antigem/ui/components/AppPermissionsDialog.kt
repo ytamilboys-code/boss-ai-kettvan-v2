@@ -197,7 +197,7 @@ fun rememberAppPermissionsState(): AppPermissionsState {
     return state
 }
 
-/** The card with the three permissions: each with its Allow button, a check once it is allowed. */
+/** Onboarding asks only for notifications. File and voice tools request their own permissions. */
 @Composable
 fun AppPermissionsCard(state: AppPermissionsState, modifier: Modifier = Modifier) {
     val isDark = isAppInDarkTheme() || isSystemInDarkTheme()
@@ -217,32 +217,7 @@ fun AppPermissionsCard(state: AppPermissionsState, modifier: Modifier = Modifier
                 isGranted = state.notification,
                 onAllow = { state.requestNotification() }
             )
-            HorizontalDivider(
-                modifier = Modifier.padding(start = 68.dp),
-                color = AppColors.border.copy(alpha = if (isDark) 0.25f else 0.6f)
-            )
-            PermissionRow(
-                icon = Icons.Outlined.Folder,
-                accent = GeminiBlue,
-                title = L.common.files,
-                subtitle = L.components.appPermissions.openProjectsAndFilesOnYour,
-                required = false,
-                isGranted = state.storage,
-                onAllow = { state.requestStorage() }
-            )
-            HorizontalDivider(
-                modifier = Modifier.padding(start = 68.dp),
-                color = AppColors.border.copy(alpha = if (isDark) 0.25f else 0.6f)
-            )
-            PermissionRow(
-                icon = Icons.Outlined.Mic,
-                accent = GeminiPurple,
-                title = L.components.appPermissions.microphone,
-                subtitle = L.components.appPermissions.dictateMessagesAndVoiceNotes,
-                required = false,
-                isGranted = state.audio,
-                onAllow = { state.requestAudio() }
-            )
+
         }
     }
 }
@@ -265,8 +240,8 @@ fun AppPermissionsDialog(
 
     val textPrimary = if (isDark) TextPrimaryDark else TextPrimaryLight
     val textSecondary = if (isDark) TextSecondaryDark else TextSecondaryLight
-    val allowedCount = state.allowedCount
-    val progress by animateFloatAsState(allowedCount / 3f, label = "permProgress")
+    val allowedCount = if (state.notification) 1 else 0
+    val progress by animateFloatAsState(allowedCount.toFloat(), label = "permProgress")
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -341,7 +316,7 @@ fun AppPermissionsDialog(
                         modifier = Modifier.weight(1f)
                     )
                     Text(
-                        text = L.components.appPermissions.allowedcountOf3Allowed(allowedCount),
+                        text = L.components.appPermissions.notifications,
                         fontSize = 12.5.sp,
                         color = textSecondary
                     )

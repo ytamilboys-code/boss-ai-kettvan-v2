@@ -159,6 +159,13 @@ android {
     namespace = "ai.antigem"
     compileSdk = 37
     compileSdkMinor = 1
+    // App Bundle configuration APKs deliver only a device's native ABI. The uploaded
+    // AAB still contains every supported ABI; APK splits do not configure bundles.
+    bundle {
+        abi {
+            enableSplit = true
+        }
+    }
     defaultConfig {
         applicationId = "com.vinothboys.bossaikettvan"
         minSdk = 24
@@ -189,10 +196,16 @@ android {
 
     signingConfigs {
         create("release") {
-            storeFile = file("release.jks")
-            storePassword = System.getenv("RELEASE_STORE_PASSWORD") ?: "123456"
-            keyAlias = System.getenv("RELEASE_KEY_ALIAS") ?: "antigem"
-            keyPassword = System.getenv("RELEASE_KEY_PASSWORD") ?: "123456"
+            // CI supplies app/release.jks and secrets. On this workstation reuse the
+            // established BOSS upload key; never generate a replacement or use a dummy password.
+            val localKeyDir = File(System.getProperty("user.home"), ".config/boss-ai-kettvan-signing")
+            val configuredKey = System.getenv("RELEASE_KEYSTORE_FILE")?.let(::File)
+            val useLocalKey = configuredKey == null && !file("release.jks").exists()
+            storeFile = configuredKey ?: if (useLocalKey) File(localKeyDir, "release.jks") else file("release.jks")
+            val localPassword = if (useLocalKey) File(localKeyDir, "password").takeIf { it.isFile }?.readText()?.trimEnd() else null
+            storePassword = System.getenv("RELEASE_STORE_PASSWORD") ?: localPassword
+            keyAlias = System.getenv("RELEASE_KEY_ALIAS") ?: if (useLocalKey) "bossaikey" else "antigem"
+            keyPassword = System.getenv("RELEASE_KEY_PASSWORD") ?: storePassword
         }
     }
 

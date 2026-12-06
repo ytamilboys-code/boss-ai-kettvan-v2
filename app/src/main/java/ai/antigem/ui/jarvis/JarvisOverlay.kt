@@ -1,6 +1,9 @@
 package ai.antigem.ui.jarvis
 
 import android.Manifest
+import ai.antigem.R
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.res.imageResource
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -728,6 +731,7 @@ fun SiriWaves(phase: Phase, level: Float, modifier: Modifier = Modifier) {
 fun IdleOrb(size: Dp, activeTasks: Int, attention: Boolean) {
     // the user's own picture (Settings → Jarvis → Screen & look → Custom avatar), else the robot
     val avatar = jarvisAvatar()?.get(if (attention) ai.antigem.data.jarvis.JarvisAvatar.Slot.ATTENTION else ai.antigem.data.jarvis.JarvisAvatar.Slot.IDLE)
+    val defaultRobot = ImageBitmap.imageResource(R.drawable.boss_floating_robot)
     val fill = if (avatar != null) JarvisPreferences.avatarScale.state.collectAsState().value.coerceIn(0.6f, 1f) else 1f
     Canvas(Modifier.size(size)) {
         val c = Offset(this.size.width / 2, this.size.height / 2)
@@ -735,7 +739,7 @@ fun IdleOrb(size: Dp, activeTasks: Int, attention: Boolean) {
         drawCircle(Color.Black.copy(alpha = 0.28f), radius = r, center = c.copy(y = c.y + r * 0.08f))
         drawCircle(Brush.radialGradient(listOf(Color(0xF0182640), Color(0xF00A0F1C)), c, r), radius = r * 0.96f, center = c)
         drawCircle(Cyan.copy(alpha = 0.5f), radius = r * 0.92f, center = c, style = Stroke(width = r * 0.06f))
-        if (avatar != null) drawAvatar(avatar, c, r * 0.86f * fill) else drawJarvisBot(c, r * 1.32f, Cyan)
+        if (avatar != null) drawAvatar(avatar, c, r * 0.86f * fill) else drawAvatar(defaultRobot, c, r * 0.86f)
         if (activeTasks > 0) {
             val sweep = (360f / activeTasks.coerceAtMost(4)) - 14f
             for (i in 0 until activeTasks.coerceAtMost(4)) {
@@ -777,7 +781,6 @@ fun JarvisOrb(phase: Phase, level: Float, size: Dp) {
     val t = rememberInfiniteTransition(label = "orb")
     val spin by t.animateFloat(0f, 360f, infiniteRepeatable(tween(1400, easing = LinearEasing)), label = "spin")
     val breathe by t.animateFloat(0.92f, 1.08f, infiniteRepeatable(tween(1800), RepeatMode.Reverse), label = "breathe")
-    val glance by t.animateFloat(-1f, 1f, infiniteRepeatable(tween(1100), RepeatMode.Reverse), label = "glance")
     val smooth by animateFloatAsState(level, tween(90), label = "level")
     val color = accentOf(phase)
     val avatar = jarvisAvatar()?.get(
@@ -787,6 +790,7 @@ fun JarvisOrb(phase: Phase, level: Float, size: Dp) {
             else -> ai.antigem.data.jarvis.JarvisAvatar.Slot.THINKING
         }
     )
+    val defaultRobot = ImageBitmap.imageResource(R.drawable.boss_floating_robot)
     val fill = if (avatar != null) JarvisPreferences.avatarScale.state.collectAsState().value.coerceIn(0.6f, 1f) else 1f
     Canvas(Modifier.size(size)) {
         val c = Offset(this.size.width / 2, this.size.height / 2)
@@ -805,12 +809,9 @@ fun JarvisOrb(phase: Phase, level: Float, size: Dp) {
             val pulse = if (phase == Phase.LISTENING || phase == Phase.SPEAKING) 1f + smooth.coerceIn(0f, 1f) * 0.08f else 1f
             drawAvatar(avatar, c, r * 0.8f * fill * pulse)
         } else {
-            drawJarvisBot(
-                c, r * 1.3f, color,
-                lookX = if (phase == Phase.THINKING) glance else 0f,
-                mouth = if (phase == Phase.SPEAKING) smooth else 0f,
-                eyeGrow = if (phase == Phase.LISTENING) 1f + smooth * 0.35f else 1f
-            )
+            // The clean branded portrait pulses with speech; phase halos and task indicators stay live.
+            val pulse = if (phase == Phase.LISTENING || phase == Phase.SPEAKING) 1f + smooth.coerceIn(0f, 1f) * 0.08f else 1f
+            drawAvatar(defaultRobot, c, r * 0.8f * pulse)
         }
         if (phase == Phase.THINKING) {
             drawArc(
