@@ -190,9 +190,9 @@ android {
     signingConfigs {
         create("release") {
             storeFile = file("release.jks")
-            storePassword = "123456"
-            keyAlias = "antigem"
-            keyPassword = "123456"
+            storePassword = System.getenv("RELEASE_STORE_PASSWORD") ?: "123456"
+            keyAlias = System.getenv("RELEASE_KEY_ALIAS") ?: "antigem"
+            keyPassword = System.getenv("RELEASE_KEY_PASSWORD") ?: "123456"
         }
     }
 
@@ -211,6 +211,7 @@ android {
             buildConfigField("int", "HUB_PORT", "1237")
             buildConfigField("int", "BROWSER_MCP_PORT", "8767")
             buildConfigField("boolean", "HAS_CHROOT", "${hasChroot("release")}")
+            ndk { debugSymbolLevel = "FULL" }
             isMinifyEnabled = true
             isShrinkResources = true
             signingConfig = signingConfigs.getByName("release")

@@ -34,17 +34,17 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Prepare Release Keystore
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
         run: |
-          if [ -n "${{ secrets.RELEASE_KEYSTORE_BASE64 }}" ]; then
-            echo "${{ secrets.RELEASE_KEYSTORE_BASE64 }}" | base64 -d > app/release.jks
-          else
-            keytool -genkeypair -v -keystore app/release.jks -alias bossaikey -keyalg RSA -keysize 2048 -validity 10000 -storepass bossai123 -keypass bossai123 -dname "CN=BOSS AI KETTVAN, OU=VinothBoys, O=VinothBoys, L=Chennai, S=TN, C=IN"
-            echo "RELEASE_STORE_PASSWORD=bossai123" >> $GITHUB_ENV
-            echo "RELEASE_KEY_ALIAS=bossaikey" >> $GITHUB_ENV
-            echo "RELEASE_KEY_PASSWORD=bossai123" >> $GITHUB_ENV
-          fi
+          test -n "$RELEASE_KEYSTORE_BASE64"
+          printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 -d > app/release.jks
 
       - name: Build Release APK and AAB
+        env:
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease bundleRelease -Pnetcap=bundle --no-daemon
@@ -57,13 +57,9 @@ jobs:
           cp "$APK_PATH" release_artifacts/BOSS_AI_KETTVAN_v2.0.7.apk
           cp "$AAB_PATH" release_artifacts/BOSS_AI_KETTVAN_v2.0.7.aab
           cp app/build/outputs/mapping/release/mapping.txt release_artifacts/mapping.txt
-          SYM_PATH=$(find app/build/outputs/native-debug-symbols/release -name "*.zip" | head -n 1 || true)
-          if [ -n "$SYM_PATH" ]; then
-            cp "$SYM_PATH" release_artifacts/native-debug-symbols.zip
-          else
-            echo "No native debug symbols zip found, creating placeholder"
-            zip -j release_artifacts/native-debug-symbols.zip release_artifacts/mapping.txt
-          fi
+          SYM_PATH=$(find app/build/outputs/native-debug-symbols/release -name "*.zip" | head -n 1)
+          test -n "$SYM_PATH"
+          cp "$SYM_PATH" release_artifacts/native-debug-symbols.zip
           ls -lh release_artifacts/
 
       - name: Upload Release Artifacts

@@ -628,7 +628,10 @@ fun SettingsDialog(
                             Icon(Icons.Outlined.Search, L.settings.search.searchSettings, tint = MaterialTheme.colorScheme.onSurface)
                         }
                     }
-                    TextButton(onClick = { leave(onDismiss) }) {
+                    TextButton(onClick = { leave {
+                        val activity = context as? android.app.Activity
+                        if (activity == null) onDismiss() else ai.antigem.ads.AdConfig.showInterstitialOnExit(activity, onDismiss)
+                    } }) {
                         Text(
                             text = L.common.done,
                             color = ClaudeTerracotta,
