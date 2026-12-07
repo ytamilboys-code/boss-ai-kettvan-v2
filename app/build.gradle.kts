@@ -169,7 +169,7 @@ android {
     defaultConfig {
         applicationId = "com.vinothboys.bossaikettvan"
         minSdk = 24
-        targetSdk = 28
+        targetSdk = 36
         versionCode = appVersionCode
         versionName = appVersionName
         // The arm64 build's local environment (glibc, proot, IDE bridge, bootstrap) is arm64 only, but armeabi-v7a is

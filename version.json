@@ -1,6 +1,6 @@
 {
-  "version_code": 159,
-  "version_name": "2.0.7",
+  "version_code": 160,
+  "version_name": "2.0.8",
   "min_supported_version_code": 2,
   "changelog": [
     "Added Teams (page switcher → Teams): AI members you work with like colleagues. Each member has a name, a face, a role, a personality, its own agent and model, and its own memory. Members belong to teams, talk with you one to one, in groups and team chats, hand each other work and slowly learn from your feedback. Start from a template (Dev squad, Research desk, Review pair) or make your own. Nothing in Teams runs on its own: members only work when you write to them, give them a task or set up a routine. Its settings are in Settings → Teams",
